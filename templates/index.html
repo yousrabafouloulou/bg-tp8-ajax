@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>TP8 - SPA AJAX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- formulaire d'ajout / modification sans rechargement -->
+        <div class="form-row">
+            id: <input type="text" id="person_id" placeholder="pour modifier">
+            Nom: <input type="text" id="person_nom">
+            Prénom: <input type="text" id="person_prenom">
+            Points: <input type="text" id="person_points">
+            <button onclick="ajouterPersonne()" class="btn btn-add">Ajouter</button>
+            <button onclick="modifierPersonne()" class="btn btn-update">Modifier</button>
+        </div>
+
+        <!-- tableau rempli dynamiquement par JavaScript -->
+        <table>
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Points</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="table_body"></tbody>
+        </table>
+
+        <div class="summary">
+            <span id="nb_lignes">0 ligne(s)</span>
+            <span id="total_points">Total point(s)= 0</span>
+        </div>
+
+        <div class="actions">
+            <button onclick="afficherJson()" class="btn btn-console">Console Tableau</button>
+        </div>
+
+        <pre id="json_output" style="display:none;"></pre>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
