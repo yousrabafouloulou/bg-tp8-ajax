@@ -4,9 +4,9 @@ app = Flask(__name__)
 
 # liste de dictionnaires PERSONS
 PERSONS = [
-    {"no": 1, "nom": "JOHN", "prenom": "DOE", "points": 15},
-    {"no": 2, "nom": "BOB", "prenom": "CARLTON", "points": 9},
-    {"no": 3, "nom": "RAYANE", "prenom": "SMITH", "points": 13}
+    {"no": 1, "nom": "BAFOULOULOU", "prenom": "YOUSRA", "points": 15},
+    {"no": 2, "nom": "KAB", "prenom": "LINA", "points": 9},
+    {"no": 3, "nom": "BELGUIDOUM", "prenom": "MELISSA", "points": 13}
 ]
 
 # route principale
