@@ -69,30 +69,42 @@ function doInsertRowTable(num, nom, prenom, points) {
     row.setAttribute("class", "row");
 
     var col1 = document.createElement("td");
-    col1.setAttribute("class", "center");
-    col1.innerText = num;
-
     var col2 = document.createElement("td");
-    col2.innerText = nom;
-
     var col3 = document.createElement("td");
-    col3.innerText = prenom;
-
     var col4 = document.createElement("td");
-    col4.setAttribute("class", "center");
+    var col5 = document.createElement("td");
+    var col6 = document.createElement("td");
+
+    col1.innerText = num;
+    col2.innerText = nom;
+    col3.innerText = prenom;
     col4.innerText = points;
 
-    var col5 = document.createElement("td");
-    col5.setAttribute("class", "center");
     var chk = document.createElement("input");
     chk.setAttribute("type", "checkbox");
     col5.appendChild(chk);
+
+    // Créer le bouton Edit
+    var btnEdit = document.createElement("button");
+    btnEdit.innerText = "Edit";
+    btnEdit.onclick = function () {
+        editRow(btnEdit);
+    };
+    col6.appendChild(btnEdit);
+
+    col1.setAttribute("class", "col_number");
+    col2.setAttribute("class", "col_text");
+    col3.setAttribute("class", "col_text");
+    col4.setAttribute("class", "col_number");
+    col5.setAttribute("class", "col_chkbox");
+    col6.setAttribute("class", "col_edit");
 
     row.appendChild(col1);
     row.appendChild(col2);
     row.appendChild(col3);
     row.appendChild(col4);
     row.appendChild(col5);
+    row.appendChild(col6);
 
     table.appendChild(row);
 }
@@ -133,5 +145,106 @@ function doNewData() {
         elt_nom.value = "";
         elt_prenom.value = "";
         elt_points.value = "";
+    }
+}
+
+function consoleTableau() {
+    console.log(persons);
+}
+
+function deleteRow() {
+    if (confirm('Voulez-vous vraiment supprimer les lignes ?')) {
+        var table = document.getElementsByTagName("table")[0];
+        var rows = table.getElementsByClassName("row");
+        let i = 0;
+        while (i < rows.length) {
+            if (rows[i].lastChild.previousSibling.firstChild.checked) {
+                total_points = total_points - parseInt(rows[i].childNodes[3].innerText);
+
+                // Récupérer la valeur de la première colonne (id)
+                var id = parseInt(rows[i].firstChild.innerText);
+                deletePerson(id);
+
+                rows[i].remove();
+                persons.splice(i, 1);
+                i--;
+                lignes--;
+            }
+            i++;
+        }
+        alert("Ligne(s) supprimée(s) avec succès !");
+        update_summary();
+    }
+}
+
+function deletePerson(id) {
+    // Requête AJAX delete Person
+    httpRequest = new XMLHttpRequest();
+    httpRequest.open('DELETE', '/api/persons/' + id);
+    httpRequest.send();
+}
+
+function editRow(btnEdit) {
+    // Afficher le formulaire d'édition
+    document.getElementById("form_edit_container").hidden = false;
+    // Masquer le formulaire d'ajout
+    document.getElementById("form_container").hidden = true;
+
+    // Récupérer la ligne tr
+    var tr = btnEdit.parentNode.parentNode;
+
+    // Récupérer les valeurs des colonnes
+    var td_id = tr.childNodes[0];
+    var td_nom = tr.childNodes[1];
+    var td_prenom = tr.childNodes[2];
+    var td_points = tr.childNodes[3];
+
+    // Récupérer les champs du formulaire d'édition
+    var elt_id = document.getElementById("form_edit_id");
+    var elt_nom = document.getElementById("form_edit_nom");
+    var elt_prenom = document.getElementById("form_edit_prenom");
+    var elt_points = document.getElementById("form_edit_points");
+
+    // Remplir le formulaire d'édition
+    elt_id.value = td_id.innerText;
+    elt_nom.value = td_nom.innerText;
+    elt_prenom.value = td_prenom.innerText;
+    elt_points.value = td_points.innerText;
+}
+
+function annulerEdit() {
+    document.getElementById("form_edit_container").hidden = true;
+    document.getElementById("form_container").hidden = false;
+}
+
+function doEditData() {
+    var elt_id = document.getElementById("form_edit_id");
+    var elt_nom = document.getElementById("form_edit_nom");
+    var elt_prenom = document.getElementById("form_edit_prenom");
+    var elt_points = document.getElementById("form_edit_points");
+
+    var id = elt_id.value;
+    var nom = elt_nom.value;
+    var prenom = elt_prenom.value;
+    var points = parseInt(elt_points.value);
+
+    if (nom == "" || prenom == "" || Number.isNaN(points)) {
+        alert("Formulaire incomplet !");
+    } else {
+        httpRequest = new XMLHttpRequest();
+        httpRequest.open("PUT", "api/persons/" + id);
+        httpRequest.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+
+        httpRequest.onreadystatechange = actualiser;
+
+        var data = "valNom=" + nom + "&valPrenom=" + prenom + "&valPoints=" + points;
+        httpRequest.send(data);
+
+        elt_nom.value = "";
+        elt_prenom.value = "";
+        elt_points.value = "";
+
+        document.getElementById("form_edit_container").hidden = true;
+        document.getElementById("form_container").hidden = false;
     }
 }
